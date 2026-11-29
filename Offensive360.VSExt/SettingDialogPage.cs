@@ -36,22 +36,7 @@ namespace Offensive360.VSExt
             ThreadHelper.ThrowIfNotOnUIThread();
             base.OnActivate(e);
 
-            string doNotDeleteFilePath = Assembly.GetExecutingAssembly().Location;
-            doNotDeleteFilePath = doNotDeleteFilePath.Replace(doNotDeleteFilePath.Split('\\').Last(), "Resources\\DoNotDeleteMe.txt");
-            
-            if (!File.ReadLines(doNotDeleteFilePath).Any())
-            {
-                File.WriteAllText(doNotDeleteFilePath, DateTime.Now.ToString());
-
-                var dte = (DTE)(ServiceProvider.GetGlobalServiceAsync(typeof(SDTE))).Result;
-
-                if (File.Exists(SastHelper.IgnoreFilePath(dte.DTE.Solution.FullName)))
-                {
-                    File.Delete(SastHelper.IgnoreFilePath(dte.DTE.Solution.FullName));
-                }
-
-            }
-
+            // The suppression list (.SASTO360\sastIgnore) belongs to the solution and is never removed from here.
             dialogControl.txtAccessToken.Text = Settings.Default.AccessToken;
             dialogControl.txtBaseUrl.Text = Settings.Default.BaseUrl;
         }

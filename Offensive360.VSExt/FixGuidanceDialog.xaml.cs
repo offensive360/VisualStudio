@@ -20,7 +20,7 @@ namespace Offensive360.VSExt
         /// Opens the dialog using the embedded offline knowledge base entry.
         /// Falls back to internet (knowledge-base.offensive360.com) if offline KB is missing content.
         /// </summary>
-        public FixGuidanceDialog(VulnerabilityKnowledgeBase.VulnKBEntry entry, string errorText, string filePath, int lineNumber, string references)
+        public FixGuidanceDialog(VulnerabilityKnowledgeBase.VulnKBEntry entry, string errorText, string filePath, int lineNumber, string references, string severity = null)
         {
             InitializeComponent();
 
@@ -31,7 +31,7 @@ namespace Offensive360.VSExt
             _vulnCode = entry.CodePatternBad ?? "";
             _fixGuidance = entry.HowToFix ?? "";
 
-            PopulateHeader(entry, filePath, lineNumber);
+            PopulateHeader(entry, filePath, lineNumber, severity);
             PopulateDetailsTab(entry, errorText);
             PopulateFixTab(entry);
             PopulateRefsTab(entry, references);
@@ -109,12 +109,12 @@ namespace Offensive360.VSExt
             }
         }
 
-        private void PopulateHeader(VulnerabilityKnowledgeBase.VulnKBEntry entry, string filePath, int lineNumber)
+        private void PopulateHeader(VulnerabilityKnowledgeBase.VulnKBEntry entry, string filePath, int lineNumber, string severity)
         {
             TitleText.Text = entry.Title;
 
-            // Severity from risk explanation
-            var riskLower = (entry.RiskExplanation ?? "").ToLowerInvariant();
+            // Severity reported by the server for this finding; the knowledge base text is only the fallback.
+            var riskLower = (!string.IsNullOrWhiteSpace(severity) ? severity : (entry.RiskExplanation ?? "")).Trim().ToLowerInvariant();
             Color badgeColor;
             string severityLabel;
 
@@ -160,14 +160,21 @@ namespace Offensive360.VSExt
                 : "N/A";
         }
 
+        /// <summary>Text as it should be read: escape sequences that arrive as literal characters become line breaks.</summary>
+        private static string Readable(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            return text.Replace("\\r\\n", "\n").Replace("\\n", "\n").Replace("\\r", "").Replace("\\t", " ");
+        }
+
         private void PopulateDetailsTab(VulnerabilityKnowledgeBase.VulnKBEntry entry, string errorText)
         {
-            DescriptionText.Text = entry.ShortDescription ?? "No description available.";
+            DescriptionText.Text = Readable(entry.ShortDescription) ?? "No description available.";
 
             // Impact = risk explanation
             if (!string.IsNullOrEmpty(entry.RiskExplanation))
             {
-                ImpactText.Text = entry.RiskExplanation;
+                ImpactText.Text = Readable(entry.RiskExplanation);
             }
             else
             {
@@ -190,7 +197,7 @@ namespace Offensive360.VSExt
         private void PopulateFixTab(VulnerabilityKnowledgeBase.VulnKBEntry entry)
         {
             // Recommendation
-            FixRecommendationText.Text = entry.HowToFix ?? "No specific fix recommendation available. Check the References tab.";
+            FixRecommendationText.Text = Readable(entry.HowToFix) ?? "No specific fix recommendation available. Check the References tab.";
 
             // Vulnerable code
             if (!string.IsNullOrEmpty(entry.CodePatternBad))

@@ -1,139 +1,84 @@
 # Offensive 360 for Visual Studio
 
-A deep source code analysis extension for Visual Studio that finds security vulnerabilities with a single click. Built on virtual compiler technology that understands your code at a structural level, catching flaws that go beyond surface-level pattern matching.
+Static application security testing inside Visual Studio 2022. The extension sends the solution, project or file you choose to your Offensive 360 server and shows the findings in the Error List and in its own **Offensive 360** window, with a fix recommendation for each one.
 
-Supports Visual Studio 2022 (Community, Professional, and Enterprise).
+![Findings in the Offensive 360 window](https://raw.githubusercontent.com/offensive360/VisualStudio/main/docs/tool-window.png)
 
----
+## What you need
 
-## Features
+- Visual Studio 2022 (17.0 or later): Community, Professional or Enterprise
+- The address of your Offensive 360 server (on-premises or hosted)
+- An access token, created in the O360 dashboard under **Settings > Token**
 
-- **One-click scanning** of entire solutions, individual projects, or single files
-- **Dedicated findings panel** with severity filtering (Critical / High / Medium / Low) and search
-- **Tabbed detail view** for each finding:
-  - **Details** — full vulnerability description, impact analysis, and affected code snippet
-  - **How to Fix** — step-by-step remediation guidance
-  - **References** — links to OWASP, CWE, and related security resources
-- **Click-to-navigate** — double-click any finding to jump straight to the vulnerable line
-- **Smart caching** — rescans are instant when no files have changed (zero server traffic)
-- **Automatic updates** — the plugin checks for new versions on each scan and notifies you when an update is available
-- **Large project support** — handles projects up to 2GB with 4-hour upload timeout
+## Install
 
----
+**From the Marketplace:** in Visual Studio open **Extensions > Manage Extensions**, search for **Offensive 360**, select **Install** and restart Visual Studio.
 
-## Installation
+**From a file:** download `Offensive360.VSExt.vsix` from the [releases page](https://github.com/offensive360/VisualStudio/releases/latest), close Visual Studio and double-click the file. On a computer where the file type is not registered, run `install-vsix.cmd` from this repository next to the file, or start `VSIXInstaller.exe` from your Visual Studio folder with the file as argument. Use `cmd.exe` or PowerShell for that, not Git Bash.
 
-### From VSIX file
+## Set up
 
-1. Download the latest `Offensive360.VSExt.vsix` from the [Releases](https://github.com/offensive360/VisualStudio/releases) page.
-2. Close all Visual Studio instances.
-3. Double-click the `.vsix` file and follow the installer prompts.
-4. Reopen Visual Studio.
+1. Open **Tools > Options**.
+2. Select **Offensive360 > General**.
+3. **Base URL:** the address you open the O360 dashboard with, for example `https://sast.example.com`.
+4. **Access Token:** paste the token from the dashboard and select **OK**.
 
-### From Visual Studio Marketplace
+![Options page](https://raw.githubusercontent.com/offensive360/VisualStudio/main/docs/options.png)
 
-1. Open Visual Studio and go to **Extensions > Manage Extensions**.
-2. Search for **Offensive 360**.
-3. Click **Download** and restart Visual Studio when prompted.
+The address and the token are stored in your Visual Studio user profile. A server with a self-signed or internal certificate is accepted.
 
----
+## Run a scan
 
-## Configuration
+Open a solution (or a folder) and use the **Build** menu:
 
-Before scanning, you need to connect the plugin to your Offensive 360 server.
+![Build menu](https://raw.githubusercontent.com/offensive360/VisualStudio/main/docs/build-menu.png)
 
-1. Go to **Tools > Options**.
-2. Expand **Offensive360** in the left sidebar and click **General**.
-3. Enter your **Base URL** (e.g. `https://your-server:9091`) and **Access Token**.
-4. Click **OK**.
+| Command | What is scanned |
+|---------|-----------------|
+| **Offensive 360: Scan Solution** | The folder of the solution |
+| **Offensive 360: Scan Project** | The folder of the project selected in Solution Explorer |
+| **Offensive 360: Scan File** | The project that contains the open file |
 
-![Settings](docs/settings-v2.png)
+The same commands are in the context menus of Solution Explorer and of the code editor. The status bar shows the steps of the scan. Only one scan runs at a time.
 
-Your token and server URL are saved locally in your Visual Studio user profile and persist across restarts.
+## Review the findings
 
----
+**Error List.** Each finding is listed with its file and line. Double-click a row to open the code.
 
-## How to Use
+![Error List](https://raw.githubusercontent.com/offensive360/VisualStudio/main/docs/error-list.png)
 
-### Scanning
+Right-click a finding for the Offensive 360 commands:
 
-Open any .NET solution in Visual Studio, then:
+| Command | Result |
+|---------|--------|
+| **Offensive 360: View Fix** | Opens the details of the finding with the recommended fix and references |
+| **Offensive 360: Suppress** | Hides the finding in later scans (after a confirmation) |
+| **Offensive 360: Clear All** | Removes the findings of the last scan from the Error List |
 
-- **Scan Solution**: Go to **Tools > Scan Solution with Offensive 360** (or use the Quick Launch search with `Ctrl+Q`)
-- **Scan Project**: Right-click a project in Solution Explorer > **O360 SAST > Scan Project**
-- **Scan File**: Right-click in the editor > **O360 SAST > Scan File**
+![Details of a finding](https://raw.githubusercontent.com/offensive360/VisualStudio/main/docs/view-fix.png)
 
-The status bar at the bottom shows progress as the plugin zips your source, uploads it, and processes the results.
+**Offensive 360 window.** A tab next to the Error List with all findings, most severe first. Filter by severity with the check boxes, search by text, and select a row to see the description, the recommendation and the code, and to open the file on that line.
 
-### Viewing Results
+## Suppressed findings
 
-After a scan completes, the **Offensive 360** panel opens at the bottom of the IDE. It shows all findings in a sortable, filterable table.
+Suppressed findings are stored in `.SASTO360\sastIgnore` in the solution folder, with paths relative to that folder. The list applies to solution, project and file scans. Commit the file to share it with your team; edit it to bring a finding back.
 
-**Details tab** — shows the vulnerability description, impact assessment, and the affected code snippet:
+## Large solutions
 
-![Findings - Details](docs/findings-details.png)
+Binary, media, package and generated files are left out of the upload. A solution whose compressed size exceeds 60 MB is uploaded in several parts and the findings are merged.
 
-**How to Fix tab** — provides concrete remediation steps:
+## If something does not work
 
-![Findings - How to Fix](docs/findings-howtofix.png)
+| Message | What to do |
+|---------|------------|
+| Your access token is invalid or expired (HTTP 401) | Create a new token in the dashboard under **Settings > Token** and enter it under **Tools > Options > Offensive360** |
+| Cannot connect to the server | Check the **Base URL**: it is the address you open the dashboard with. Check VPN and proxy |
+| A scan is already in progress | Wait until the status bar shows that the running scan has finished |
+| No solution or folder is open | Open a solution (`.sln`) or a folder first |
 
-**References tab** — links to OWASP guidelines, CWE entries, and related documentation:
-
-![Findings - References](docs/findings-references.png)
-
-### Filtering
-
-Use the severity checkboxes (Critical, High, Medium, Low) to filter findings by risk level. The search box filters across titles, file names, and descriptions.
-
-### Navigation
-
-Double-click any finding to open the source file and jump to the exact line and column. If the file can't be found (e.g. after renaming), a dialog explains what happened and suggests re-scanning.
-
----
-
-## Caching and Performance
-
-The plugin caches scan results locally. When you trigger a rescan and no files have changed, the cached results are loaded instantly with **zero server requests**. This is particularly useful for teams where multiple developers share a single Offensive 360 server.
-
-The cache automatically invalidates when:
-- Any source file in the solution is modified
-- The plugin is updated to a new version
-
----
-
-## Suppressing Findings
-
-Right-click a finding in the Error List and select **Suppress** to add it to the project's ignore list (`.SASTO360/sastIgnore`). Suppressed findings won't appear in future scans. The ignore file can be committed to version control so the team shares the same suppressions.
-
----
-
-## Requirements
-
-- Visual Studio 2022 (version 17.0 or later)
-- .NET Framework 4.5 or later
-- An Offensive 360 server instance and a valid access token
-- Network access to the server (HTTPS, self-signed certificates supported)
-
----
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| "No solution or folder is open" | Open a `.sln` file before scanning |
-| Scan times out | Large projects (500MB+) may take several minutes to upload. Check your network connection. |
-| "Access denied (HTTP 403)" | Your access token may be expired. Get a new one from your Offensive 360 administrator. |
-| Settings page shows an error | Go to **Tools > Options > Offensive360 > General** and re-enter your credentials. |
-| Findings not showing in the panel | Click the **Offensive 360** tab at the bottom of VS (next to Error List and Output). |
-
----
+The log of the extension is at `%LOCALAPPDATA%\Offensive360\o360_scan_log.txt`.
 
 ## Support
 
-For issues and feature requests, please open an issue on this repository or contact your Offensive 360 administrator.
-
----
-
-## License
-
-Proprietary. See your Offensive 360 license agreement for terms.
+- Issues: [GitHub Issues](https://github.com/offensive360/VisualStudio/issues)
+- Website: [offensive360.com](https://www.offensive360.com)

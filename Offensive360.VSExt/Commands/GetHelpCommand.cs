@@ -64,17 +64,19 @@ namespace Offensive360.VSExt
                     var vulnType = ExtractVulnType(selectedItemHelpLink, selectedItem.Text);
                     var kbEntry = VulnerabilityKnowledgeBase.Lookup(vulnType);
 
-                    // Always use FixGuidanceDialog — create fallback entry if not in KB
+                    // The finding itself (description and recommendation sent by the server) fills the window when
+                    // the built-in knowledge base has no entry for this type.
+                    var row = Offensive360.VSExt.ToolWindow.FindingsStore.RowFor(selectedItem.Text, selectedItem.Document, selectedItem.Line + 1);
                     if (kbEntry == null)
                     {
                         kbEntry = new VulnerabilityKnowledgeBase.VulnKBEntry
                         {
                             VulnerabilityId = vulnType,
-                            Title = string.IsNullOrWhiteSpace(vulnType) ? "Security Vulnerability" : vulnType,
-                            ShortDescription = "No built-in description available. See References tab for more information.",
+                            Title = !string.IsNullOrWhiteSpace(row?.Title) ? row.Title : (string.IsNullOrWhiteSpace(vulnType) ? "Security Vulnerability" : vulnType),
+                            ShortDescription = !string.IsNullOrWhiteSpace(row?.Description) ? row.Description : "No built-in description available. See References tab for more information.",
                             RiskExplanation = "Review this finding carefully and consult the Offensive360 Knowledge Base.",
-                            HowToFix = "Please refer to the References tab and the Offensive360 Knowledge Base for remediation guidance.",
-                            References = "https://offensive360.com/academy/",
+                            HowToFix = !string.IsNullOrWhiteSpace(row?.Recommendation) ? row.Recommendation : "Please refer to the References tab and the Offensive360 Knowledge Base for remediation guidance.",
+                            References = !string.IsNullOrWhiteSpace(row?.References) ? row.References : "https://offensive360.com/academy/",
                             CodePatternBad = "",
                             CodePatternGood = "",
                             CWEs = new string[0]
@@ -84,9 +86,10 @@ namespace Offensive360.VSExt
                     var dialog = new FixGuidanceDialog(
                         kbEntry,
                         selectedItem.Text,
-                        "",
-                        0,
-                        !string.IsNullOrWhiteSpace(selectedItemHelpLink) ? selectedItemHelpLink : kbEntry.References);
+                        selectedItem.Document ?? "",
+                        selectedItem.Line + 1,
+                        !string.IsNullOrWhiteSpace(selectedItemHelpLink) ? selectedItemHelpLink : kbEntry.References,
+                        row?.Severity);
                     dialog.ShowFixTab();
                     dialog.ShowDialog();
                 }

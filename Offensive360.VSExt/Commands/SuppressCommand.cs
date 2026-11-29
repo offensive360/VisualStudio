@@ -68,10 +68,17 @@ namespace Offensive360.VSExt
                 System.Windows.MessageBoxImage.Question);
             if (result != System.Windows.MessageBoxResult.Yes) return;
 
-            var vulnerabilityConfig = SastHelper.VulnerabilityIgnoreConfig(taskItem.Document?.ToLower(), taskItem.Line + 1, taskItem.Column, vulnerabilityTitle);
-            await AppendToIgnoreFileAsync(vulnerabilityConfig, dte.DTE.Solution.FullName);
+            // The entry is written relative to the solution folder, in the solution's list, so that it applies to
+            // solution, project and file scans alike.
+            var owner = !string.IsNullOrEmpty(dte.DTE.Solution.FullName) ? dte.DTE.Solution.FullName : SastHelper.IgnoreRootPath;
+            if (string.IsNullOrEmpty(SastHelper.IgnoreRootPath)) SastHelper.IgnoreRootPath = owner;
+            var row = Offensive360.VSExt.ToolWindow.FindingsStore.RowFor(taskItem.Text, taskItem.Document, taskItem.Line + 1);
+            var keyPath = SastHelper.PathRelativeToIgnoreRoot(row?.AbsoluteFilePath) ?? taskItem.Document?.Replace('\\', '/').ToLower();
+            var vulnerabilityConfig = SastHelper.VulnerabilityIgnoreConfig(keyPath, taskItem.Line + 1, taskItem.Column, vulnerabilityTitle);
+            await AppendToIgnoreFileAsync(vulnerabilityConfig, owner);
 
             _errorListProvider.Tasks.Remove(taskItem);
+            if (row != null) Offensive360.VSExt.ToolWindow.FindingsStore.Remove(row);
         }
 
         private void BeforeQueryStatus(object sender, EventArgs e)
