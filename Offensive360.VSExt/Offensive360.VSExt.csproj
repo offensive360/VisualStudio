@@ -53,6 +53,7 @@
     <Compile Include="Commands\ClearAllErrorCommand.cs" />
     <Compile Include="Helpers\O360Logger.cs" />
     <Compile Include="Helpers\PluginUpdateChecker.cs" />
+    <Compile Include="Helpers\ProjectFiles.cs" />
     <Compile Include="Helpers\ScanCache.cs" />
     <Compile Include="Helpers\SastHelper.cs" />
     <Compile Include="ToolWindow\FindingsStore.cs" />

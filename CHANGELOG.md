@@ -1,5 +1,10 @@
 # Change Log
 
+## 3.2.1 - 2026-12-18
+
+### Fixed
+- Symbolic links and junctions are no longer followed when a solution, project or folder is packed for scanning. A link is left out of the upload, together with everything it points to.
+
 ## 3.2.0 - 2026-11-29
 
 ### Fixed

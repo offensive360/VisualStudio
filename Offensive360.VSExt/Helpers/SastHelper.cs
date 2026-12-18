@@ -1136,6 +1136,7 @@ namespace Offensive360.VSExt.Helpers
         /// <summary>
         /// Zips a folder to a temporary file on disk (supports large projects 500MB+).
         /// Returns the path to the temp zip file. Caller must delete after use.
+        /// Links (symbolic links, junctions) are not followed and not packed: see ProjectFiles.
         /// </summary>
         private static string ZipFolderToFile(string folderPath)
         {
@@ -1150,7 +1151,7 @@ namespace Offensive360.VSExt.Helpers
             using (var zipStream = new FileStream(tempFile, FileMode.Create))
             using (var archive = new ZipArchive(zipStream, ZipArchiveMode.Create))
             {
-                foreach (var file in Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories))
+                foreach (var file in ProjectFiles.Enumerate(folderPath))
                 {
                     var ext = Path.GetExtension(file);
                     if (ScanCache.ExcludeExts.Contains(ext)) continue;
@@ -1256,7 +1257,8 @@ namespace Offensive360.VSExt.Helpers
                 bucketBytes = 0;
             }
 
-            foreach (var file in Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories))
+            // Same file list as ZipFolderToFile: links are not followed and not packed.
+            foreach (var file in ProjectFiles.Enumerate(folderPath))
             {
                 var ext = Path.GetExtension(file);
                 if (ScanCache.ExcludeExts.Contains(ext)) continue;

@@ -31,6 +31,6 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 // Keep this in sync with source.extension.vsixmanifest <Identity Version="...">.
 // PluginUpdateChecker reads this at runtime so we don't drift from the manifest.
-[assembly: AssemblyVersion("3.2.0.0")]
-[assembly: AssemblyFileVersion("3.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("3.2.0")]
+[assembly: AssemblyVersion("3.2.1.0")]
+[assembly: AssemblyFileVersion("3.2.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("3.2.1")]

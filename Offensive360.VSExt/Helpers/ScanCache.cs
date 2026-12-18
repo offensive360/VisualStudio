@@ -182,7 +182,8 @@ namespace Offensive360.VSExt.Helpers
         {
             var hashes = new Dictionary<string, string>();
 
-            foreach (var file in Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories))
+            // The files that are packed for a scan: links are not followed and not hashed.
+            foreach (var file in ProjectFiles.Enumerate(folderPath))
             {
                 var ext = Path.GetExtension(file);
                 if (ExcludeExts.Contains(ext)) continue;

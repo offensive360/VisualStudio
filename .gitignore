@@ -5,3 +5,5 @@
 /.vs
 /Offensive360.VSExt/bin
 /Offensive360.VSExt/obj
+/Offensive360.VSExt.Tests/bin
+/Offensive360.VSExt.Tests/obj
